@@ -1,13 +1,16 @@
 import os
-import openai
+from openai import OpenAI
 from dotenv import load_dotenv
 load_dotenv()
 
+client = OpenAI(
+    api_key=os.getenv("GOOGLE_API_KEY"),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
 
 def generate_review(review):
-    openai.api_key = os.getenv('OPENAI_API_KEY')
-    response = openai.ChatCompletion.create(
-        model="gpt-4",
+    response = client.chat.completions.create(
+        model="gemini-3.5-flash-lite",
         messages=[
             {"role": "system", "content": "You are a sentiment classification bot, print out if the user is happy or sad. Only print out happy or sad."},
             {"role": "user", "content": review}
@@ -16,9 +19,7 @@ def generate_review(review):
         max_tokens=150,
     )
 
-    response_message = response["choices"][0]["message"]["content"]
+    response_message =  response.choices[0].message.content
     if response_message == "happy":
-        # TODO 1
-        return ""
-    # TODO 2
-    return ""
+        return "Thanks for shopping with us. Come back soon!"
+    return "Sorry to hear about your experience"
