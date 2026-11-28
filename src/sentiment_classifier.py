@@ -1,18 +1,27 @@
 import os
-import openai
+from openai import OpenAI
 from dotenv import load_dotenv
 load_dotenv()
-openai.api_key = os.getenv('OPENAI_API_KEY')
 
-response = openai.ChatCompletion.create(
-    model="gpt-4",
-    messages=[
-        {"role": "system", "content": ""},
-        {"role": "user", "content": ""}
-    ],
-    temperature=0.7,
-    max_tokens=150,
+client = OpenAI(
+    api_key=os.getenv("GOOGLE_API_KEY"),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
-response_message = response["choices"][0]["message"]
-print(response_message)
+while True:
+    user_input = input("Enter a phrase and we will tell you if its happy or sad: ")
+    
+    if user_input == "exit" or user_input == "quit":
+        break
+    response = client.chat.completions.create(
+        model="gemini-3.5-flash-lite",
+        messages=[
+            {"role": "system", "content": "You are sentiment classification bot, print out if the user is happy or not"},
+            {"role": "user", "content": user_input}
+        ],
+        temperature=0.7,
+        max_tokens=150,
+    )
+
+    response_message = response.choices[0].message.content
+    print(response_message)
